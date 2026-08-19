@@ -1,6 +1,6 @@
 services:
   # Service PostgreSQL
-  - type: pserv
+  - type: postgres
     name: ademstore-db
     databaseName: ademstore
     user: ademstore
