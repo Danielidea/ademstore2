@@ -10,9 +10,8 @@ services:
     env: python
     plan: free
     region: oregon
-    rootDirectory: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -35,9 +34,8 @@ services:
     env: node
     plan: free
     region: oregon
-    rootDirectory: frontend
-    buildCommand: npm run build
-    startCommand: npm run preview -- --port $PORT --host 0.0.0.0
+    buildCommand: cd frontend && npm install && npm run build
+    startCommand: cd frontend && npm run preview -- --port $PORT --host 0.0.0.0
     envVars:
       - key: VITE_API_URL
         fromService:
