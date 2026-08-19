@@ -1,12 +1,9 @@
-services:
-  # Service PostgreSQL
-  - type: postgres
-    name: ademstore-db
+databases:
+  - name: ademstore-db
     databaseName: ademstore
     user: ademstore
-    plan: free
-    region: oregon
 
+services:
   # Service Backend FastAPI
   - type: web
     name: ademstore-backend
