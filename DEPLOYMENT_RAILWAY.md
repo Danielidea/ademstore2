@@ -17,27 +17,40 @@ Modifier `backend/requirements.txt` et ajouter:
 psycopg2-binary>=2.9.0
 ```
 
-### 1.2 Créer un fichier `railway.json` à la racine
+### 1.2 Configurer les fichiers `railway.json` par service
 
-Le fichier `railway.json` est déjà créé à la racine du projet pour configurer le déploiement.
+Pour éviter que Nixpacks n'échoue à la racine du projet (faute de fichiers de langage détectables), les configurations de build ont été séparées et placées directement dans les sous-dossiers :
+- `backend/railway.json` pour l'API Python
+- `frontend/railway.json` pour l'application React/Vite
 
 ### 1.3 Commiter et pousser sur GitHub
 
 ```powershell
 git add .
-git commit -m "Add Railway deployment configuration"
+git commit -m "Configure separate Railway services for backend and frontend"
 git push origin main
 ```
 
 ## Étape 2: Déployer sur Railway
 
-### Option A: Via l'interface web Railway
+### Option A: Via l'interface web Railway (Recommandé)
 
 1. Connectez-vous sur https://railway.app/
 2. Cliquez sur "New Project"
 3. Sélectionnez "Deploy from GitHub repo"
-4. Choisissez le repository `Danielidea/ademstore2`
-5. Railway détectera automatiquement les services
+4. Choisissez votre repository (ex: `Danielidea/ademstore2`)
+5. Railway créera un premier service.
+6. **Configurer le service Backend :**
+   - Renommez le service en `backend` (ou `ademstore-backend`).
+   - Allez dans l'onglet **Settings** du service.
+   - Sous la section **General**, configurez le **Root Directory** à `/backend`.
+   - Railway détectera automatiquement `backend/railway.json` et configurera le build Nixpacks pour Python.
+7. **Ajouter et configurer le service Frontend :**
+   - Sur l'interface du projet, cliquez sur **+ New** → **Github Repo** pour ajouter un second service lié au même dépôt.
+   - Renommez ce nouveau service en `frontend` (ou `ademstore-frontend`).
+   - Allez dans l'onglet **Settings** de ce service.
+   - Sous la section **General**, configurez le **Root Directory** à `/frontend`.
+   - Railway détectera automatiquement `frontend/railway.json` et configurera le build Nixpacks pour Node.js.
 
 ### Option B: Via CLI Railway
 
@@ -51,10 +64,16 @@ railway login
 # Initialiser le projet
 railway init
 
-# Ajouter les services
+# Ajouter la base de données PostgreSQL
 railway add --service postgresql
+
+# Ajouter le service backend
 railway add --service backend
+railway environment edit --service-config backend source.rootDirectory /backend
+
+# Ajouter le service frontend
 railway add --service frontend
+railway environment edit --service-config frontend source.rootDirectory /frontend
 
 # Déployer
 railway up
@@ -79,17 +98,17 @@ Configurez ces variables pour le service frontend:
 
 - `VITE_API_URL`: `https://<votre-backend-url>.railway.app`
 
-## Étape 4: Configurer les commandes de build et start
+## Étape 4: Commandes de build et start (Gérées automatiquement)
 
-### Backend Service
+Grâce aux fichiers `railway.json` locaux, Railway configure automatiquement ces commandes dans le contexte approprié pour chaque service :
 
-- **Build Command**: `cd backend && pip install -r requirements.txt`
-- **Start Command**: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+### Backend Service (`/backend`)
+- **Build Command** : `pip install -r requirements.txt`
+- **Start Command** : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 
-### Frontend Service
-
-- **Build Command**: `cd frontend && npm install && npm run build`
-- **Start Command**: `cd frontend && npm run preview`
+### Frontend Service (`/frontend`)
+- **Build Command** : `npm run build`
+- **Start Command** : `npm run preview -- --port $PORT --host 0.0.0.0`
 
 ## Étape 5: Exécuter les migrations de base de données
 
