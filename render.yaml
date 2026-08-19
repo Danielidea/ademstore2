@@ -1,0 +1,48 @@
+services:
+  # Service PostgreSQL
+  - type: pserv
+    name: ademstore-db
+    databaseName: ademstore
+    user: ademstore
+    plan: free
+    region: oregon
+
+  # Service Backend FastAPI
+  - type: web
+    name: ademstore-backend
+    env: python
+    plan: free
+    region: oregon
+    rootDirectory: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ademstore-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://ademstore-frontend.onrender.com
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: DEBUG
+        value: "false"
+
+  # Service Frontend React/Vite
+  - type: web
+    name: ademstore-frontend
+    env: node
+    plan: free
+    region: oregon
+    rootDirectory: frontend
+    buildCommand: npm run build
+    startCommand: npm run preview -- --port $PORT --host 0.0.0.0
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: ademstore-backend
+          property: url
