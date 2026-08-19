@@ -38,6 +38,4 @@ services:
     startCommand: cd frontend && npm run preview -- --port $PORT --host 0.0.0.0
     envVars:
       - key: VITE_API_URL
-        fromService:
-          name: ademstore-backend
-          property: url
+        value: https://ademstore-backend.onrender.com
